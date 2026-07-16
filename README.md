@@ -15,17 +15,10 @@ Dmember Android Frontend 프로젝트입니다.
 
 ## 실행 화면
 
-## Home
-![Home](images/Screenshot_20260716_095156.png)
-
-## Archive
-![Archive](images/Screenshot_20260716_095236.png)
-
-## Calendar
-![Calendar](images/Screenshot_20260716_095236.png)
-
-## Notifications
-![Notifications](images/Screenshot_20260716_095236.png)
-
-## My Page
-![MyPage](images/Screenshot_20260716_095258.png)
+<p>
+  <img src="images/Screenshot_20260716_095156.pngg" width="220">
+  <img src="images/Screenshot_20260716_095236.png" width="220">
+  <img src="images/Screenshot_20260716_095245.png" width="220">
+  <img src="images/Screenshot_20260716_095251.png" width="220">
+  <img src="images/Screenshot_20260716_095258.png" width="220">
+</p>
