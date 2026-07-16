@@ -16,7 +16,7 @@ Dmember Android Frontend 프로젝트입니다.
 - Archive:
   보관함 화면 구현
 
--Calendar:
+- Calendar:
   캘린더 화면 기본 구현
   달력 UI 구현
   날짜 클릭 기능 구현
@@ -26,7 +26,7 @@ Dmember Android Frontend 프로젝트입니다.
   달력 자동 생성
   이전 달/  다음 달 이동
 
--Notifications:
+- Notifications:
   알림 화면 구현
   
 - My Page:
