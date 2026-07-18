@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -43,6 +44,7 @@ import java.time.temporal.ChronoUnit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,52 +62,79 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 data class ConnectedAccount(
     val name: String,
     val isConnected: Boolean
 )
 data class ArchiveItem(
+    val id: Int,
     val category: String,
     val title: String,
     val description: String,
     val date: String? = null,
-    val createdAt: String
+    val createdAt: String,
+    val tags: List<String>
+)
+
+data class NotificationSetting(
+    val scheduleNotificationEnabled: Boolean,
+    val scheduleMode: String, // "AI" or "MANUAL"
+    val scheduleDaysBefore: Int,
+    val archiveNotificationEnabled: Boolean,
+    val archiveDaysAfter: Int
+)
+
+data class ReminderItem(
+    val notificationId: Int, //알림마다 고유한 Id 지정
+    val archiveItem: ArchiveItem,
+    val notificationDate: String
 )
 
 val mockArchiveItems = listOf(
     ArchiveItem(
+        id = 1,
         category = "schedule",
         title = "대학생 마케팅 아이디어 공모전",
         description = "대학생을 대상으로 한 마케팅 아이디어 공모전",
         date = "2026-07-31",
-        createdAt = "2026-07-15"
+        createdAt = "2026-07-15",
+        tags = listOf("대학생", "마케팅", "공모전")
     ),
 
     ArchiveItem(
+        id = 2,
         category = "schedule",
         title = "AI 해커톤 신청 마감",
         description = "팀 빌딩 전에 신청서 제출 필요",
         date = "2026-07-05",
-        createdAt = "2026-07-14"
+        createdAt = "2026-07-14",
+        tags = listOf("해커톤", "AI", "마감")
     ),
 
     ArchiveItem(
+        id = 3,
         category = "wishlist",
         title = "성수 팝업스토어",
         description = "나중에 가보고 싶은 공간",
-        createdAt = "2026-07-13"
+        createdAt = "2026-07-13",
+        tags = listOf("성수", "팝업")
     ),
     ArchiveItem(
+        id = 4,
         category = "study",
         title = "Kotlin Compose 정리글",
         description = "안드로이드 UI 공부용",
-        createdAt = "2026-07-12"
+        createdAt = "2026-07-12",
+        tags = listOf("개발", "프론트", "UI")
     ),
     ArchiveItem(
+        id = 5,
         category = "ideas",
         title = "인스타 카드 UI 레퍼런스",
         description = "프로젝트 디자인 참고",
-        createdAt = "2026-07-11"
+        createdAt = "2026-07-11",
+        tags = listOf("UI", "레퍼런스")
     )
 )
 
@@ -119,6 +148,8 @@ val mockConnectedAccounts = listOf(
         isConnected = false
     )
 )
+
+
 
 @Composable
 fun ArchiveScreen(
@@ -495,36 +526,168 @@ fun ScheduleListItem(item: ArchiveItem) {
 
 @Composable
 fun NotificationScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    archiveItems: List<ArchiveItem>,
+    notificationSetting: NotificationSetting
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(
-                start = 24.dp,
-                end = 24.dp,
-                top = 60.dp,
-                bottom = 24.dp
-            )
+    var readNotificationIds by remember {
+        mutableStateOf(setOf<Int>())
+    }
+
+    val scheduleSettingText = if (!notificationSetting.scheduleNotificationEnabled) {
+        "OFF"
+    } else if (notificationSetting.scheduleMode == "MANUAL") {
+        "D-${notificationSetting.scheduleDaysBefore}"
+    } else {
+        "AI 추천"
+    }
+
+    val archiveSettingText = if (!notificationSetting.archiveNotificationEnabled) {
+        "OFF"
+    } else {
+        "D+${notificationSetting.archiveDaysAfter}"
+    }
+
+    val scheduleReminders = if (notificationSetting.scheduleNotificationEnabled) {
+        archiveItems
+            .filter { item ->
+                item.category == "schedule"
+            }
+            .map { item ->
+                ReminderItem(
+                    notificationId = item.id * 10 + 1,
+                    archiveItem = item,
+                    notificationDate = if (notificationSetting.scheduleMode == "MANUAL") {
+                        calculateScheduleNotificationDate(
+                            deadline = item.date,
+                            daysBefore = notificationSetting.scheduleDaysBefore
+                        )
+                    } else {
+                        "AI 추천 예정"
+                    }
+                )
+            }
+    } else {
+        emptyList()
+    }
+
+    val archiveReminders = if (notificationSetting.archiveNotificationEnabled) {
+        archiveItems
+            .filter { item ->
+                item.category == "wishlist" ||
+                        item.category == "study" ||
+                        item.category == "ideas"
+            }
+            .map { item ->
+                ReminderItem(
+                    notificationId = item.id * 10 + 2,
+                    archiveItem = item,
+                    notificationDate = calculateArchiveNotificationDate(
+                        createdAt = item.createdAt,
+                        daysAfter = notificationSetting.archiveDaysAfter
+                    )
+                )
+            }
+    } else {
+        emptyList()
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 24.dp,
+            end = 24.dp,
+            top = 60.dp,
+            bottom = 24.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "알림",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold
-        )
+        item {
+            Text(
+                text = "알림",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
-        Text(
-            text = "마감 임박, 일정 알림을 확인하는 화면이에요.",
-            fontSize = 16.sp
-        )
+        item {
+            NotificationSectionHeader(
+                title = "schedule 알림",
+                settingText = scheduleSettingText
+            )
+        }
+
+        items(scheduleReminders) { reminder ->
+            ScrapListItem(
+                item = reminder.archiveItem,
+                showUnreadDot = reminder.notificationId !in readNotificationIds,
+                onClick = {
+                    readNotificationIds =
+                        readNotificationIds + reminder.notificationId
+
+                    // 나중에 상세보기 이동
+                }
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        item {
+            NotificationSectionHeader(
+                title = "wishlist / study / ideas 알림",
+                settingText = archiveSettingText
+            )
+        }
+
+        items(archiveReminders) { reminder ->
+            ScrapListItem(
+                item = reminder.archiveItem,
+                showUnreadDot = reminder.notificationId !in readNotificationIds,
+                onClick = {
+                    readNotificationIds =
+                        readNotificationIds + reminder.notificationId
+
+                    // 나중에 상세보기 이동
+                }
+            )
+        }
     }
 }
 
 @Composable
+fun NotificationSectionHeader(
+    title: String,
+    settingText: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = settingText,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+@Composable
 fun MyPageScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    notificationSetting: NotificationSetting,
+    onNotificationSettingChange: (NotificationSetting) -> Unit
 ) {
     Column(
         modifier = modifier
@@ -597,11 +760,18 @@ fun MyPageScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        ScheduleNotificationSettingCard()
+        ScheduleNotificationSettingCard(
+            notificationSetting = notificationSetting,
+            onNotificationSettingChange = onNotificationSettingChange
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        ArchiveNotificationSettingCard()
+        ArchiveNotificationSettingCard(
+            notificationSetting = notificationSetting,
+            onNotificationSettingChange = onNotificationSettingChange
+        )
+
         if (showAccountDialog && selectedAccount != null) {
             AccountConnectionDialog(
                 account = selectedAccount!!,
@@ -640,6 +810,18 @@ fun MyPageScreen(
 fun MainScreen() {
     var selectedTab by remember { mutableStateOf("home") }
 
+    var notificationSetting by remember {
+        mutableStateOf(
+            NotificationSetting(
+                scheduleNotificationEnabled = true,
+                scheduleMode = "MANUAL",
+                scheduleDaysBefore = 3,
+                archiveNotificationEnabled = true,
+                archiveDaysAfter = 7
+            )
+        )
+    }
+
     Scaffold(
         bottomBar = {
             BottomNavigationBar(
@@ -654,7 +836,7 @@ fun MainScreen() {
             "home" -> HomeScreen(
                 modifier = Modifier.padding(innerPadding),
                 onUploadClick = {
-                    // 나중에 업로드 화면 이동 연결
+                    // 나중에 업로드 화면 이동
                 }
             )
 
@@ -667,11 +849,17 @@ fun MainScreen() {
             )
 
             "notification" -> NotificationScreen(
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding),
+                archiveItems = mockArchiveItems,
+                notificationSetting = notificationSetting
             )
 
             "my" -> MyPageScreen(
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding),
+                notificationSetting = notificationSetting,
+                onNotificationSettingChange = { newSetting ->
+                    notificationSetting = newSetting
+                }
             )
         }
     }
@@ -704,138 +892,46 @@ fun HomeScreen(
 
             RecentArchiveBox(
                 archiveItems = mockArchiveItems,
-                onDetailClick = {
-                    // 나중에 보관함 화면으로 이동
+                onItemClick = { selectedItem ->
+                    // 나중에 selectedItem 상세 화면으로 이동
                 }
             )
         }
     }
 }
-
-@Composable
-fun ScrapCard(scrap: ArchiveItem) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        shape = RoundedCornerShape(20.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = scrap.category,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = scrap.title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "AI 요약",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                    // 나중에 기능 추가
-                }
-            ) {
-                Text("자세히 보기")
-            }
-        }
-    }
-}
-
 @Composable
 fun RecentArchiveBox(
     archiveItems: List<ArchiveItem>,
-    onDetailClick: () -> Unit
+    onItemClick: (ArchiveItem) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp)
+    val recentItems = archiveItems
+        .sortedByDescending { item ->
+            item.createdAt
+        }
+
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
-        ) {
-            Text(
-                text = "최근 스크랩",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+        Text(
+            text = "최근 스크랩",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        recentItems.forEach { item ->
+            ScrapListItem(
+                item = item,
+                onClick = {
+                    onItemClick(item)
+                }
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-
-            archiveItems.forEach { item ->
-                ArchiveRow(item = item)
-
-                Spacer(modifier = Modifier.height(10.dp))
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = onDetailClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("스크랩북 전체 보기")
-            }
         }
     }
 }
-
-@Composable
-fun ArchiveRow(item: ArchiveItem) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column {
-            Text(
-                text = item.title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = item.description,
-                fontSize = 13.sp
-            )
-        }
-
-        Text(
-            text = item.category,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
 @Composable
 fun BottomNavigationBar(
     selectedTab: String,
@@ -1114,13 +1210,15 @@ fun AccountConnectionDialog(
 }
 
 @Composable
-fun ScheduleNotificationSettingCard() {
-    var isEnabled by remember { mutableStateOf(true) }
-    var selectedMode by remember { mutableStateOf("AI") }
-    var manualDaysBefore by remember { mutableStateOf("") }
+fun ScheduleNotificationSettingCard(
+    notificationSetting: NotificationSetting,
+    onNotificationSettingChange: (NotificationSetting) -> Unit
+) {
+    val isEnabled = notificationSetting.scheduleNotificationEnabled
+    val selectedMode = notificationSetting.scheduleMode
+    val manualDaysBefore = notificationSetting.scheduleDaysBefore.toString()
 
     val isManualMode = selectedMode == "MANUAL"
-    val contentColor = if (isEnabled) Color.Unspecified else Color.LightGray
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1134,40 +1232,56 @@ fun ScheduleNotificationSettingCard() {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "schedule ",
+                    text = "schedule",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
+
                 Text(
                     text = if (isEnabled) "ON" else "OFF",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable {
-                        isEnabled = !isEnabled
+                        onNotificationSettingChange(
+                            notificationSetting.copy(
+                                scheduleNotificationEnabled = !isEnabled
+                            )
+                        )
                     }
                 )
             }
+
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = {
-                    selectedMode = "AI" },
+                    onNotificationSettingChange(
+                        notificationSetting.copy(
+                            scheduleMode = "AI"
+                        )
+                    )
+                },
                 enabled = isEnabled
             ) {
                 Text(
                     text = if (selectedMode == "AI") "✓ AI 추천" else "AI 추천"
                 )
             }
+
             Button(
                 onClick = {
-                    selectedMode = "MANUAL" },
+                    onNotificationSettingChange(
+                        notificationSetting.copy(
+                            scheduleMode = "MANUAL"
+                        )
+                    )
+                },
                 enabled = isEnabled
             ) {
                 Text(
                     text = if (selectedMode == "MANUAL") "✓ 직접 설정" else "직접 설정"
                 )
             }
-
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -1177,15 +1291,27 @@ fun ScheduleNotificationSettingCard() {
                 Text(
                     text = "마감일 전 D-",
                     fontSize = 14.sp,
-                    color = if (isEnabled && isManualMode) Color.Unspecified else Color.LightGray
+                    color = if (isEnabled && isManualMode) {
+                        Color.Unspecified
+                    } else {
+                        Color.LightGray
+                    }
                 )
 
                 OutlinedTextField(
                     value = manualDaysBefore,
                     onValueChange = { value ->
-                        manualDaysBefore = value.filter { char ->
+                        val numberText = value.filter { char ->
                             char.isDigit()
                         }
+
+                        val days = numberText.toIntOrNull() ?: 0
+
+                        onNotificationSettingChange(
+                            notificationSetting.copy(
+                                scheduleDaysBefore = days
+                            )
+                        )
                     },
                     enabled = isEnabled && isManualMode,
                     modifier = Modifier.width(80.dp),
@@ -1195,14 +1321,26 @@ fun ScheduleNotificationSettingCard() {
                     }
                 )
 
+                Text(
+                    text = "일",
+                    fontSize = 14.sp,
+                    color = if (isEnabled && isManualMode) {
+                        Color.Unspecified
+                    } else {
+                        Color.LightGray
+                    }
+                )
             }
         }
     }
 }
 @Composable
-fun ArchiveNotificationSettingCard() {
-    var isEnabled by remember { mutableStateOf(true) }
-    var daysAfterSaved by remember { mutableStateOf("") }
+fun ArchiveNotificationSettingCard(
+    notificationSetting: NotificationSetting,
+    onNotificationSettingChange: (NotificationSetting) -> Unit
+) {
+    val isEnabled = notificationSetting.archiveNotificationEnabled
+    val daysAfterSaved = notificationSetting.archiveDaysAfter.toString()
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1216,35 +1354,54 @@ fun ArchiveNotificationSettingCard() {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                        text = "wishlist / study / ideas ",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    text = "wishlist / study / ideas",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
 
                 Text(
                     text = if (isEnabled) "ON" else "OFF",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable {
-                        isEnabled = !isEnabled
+                        onNotificationSettingChange(
+                            notificationSetting.copy(
+                                archiveNotificationEnabled = !isEnabled
+                            )
+                        )
                     }
                 )
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "저장일로부터 D+",
                     fontSize = 14.sp,
-                    color = if (isEnabled) Color.Unspecified else Color.LightGray
+                    color = if (isEnabled) {
+                        Color.Unspecified
+                    } else {
+                        Color.LightGray
+                    }
                 )
 
                 OutlinedTextField(
                     value = daysAfterSaved,
                     onValueChange = { value ->
-                        daysAfterSaved = value.filter { char ->
+                        val numberText = value.filter { char ->
                             char.isDigit()
                         }
+
+                        val days = numberText.toIntOrNull() ?: 0
+
+                        onNotificationSettingChange(
+                            notificationSetting.copy(
+                                archiveDaysAfter = days
+                            )
+                        )
                     },
                     enabled = isEnabled,
                     modifier = Modifier.width(80.dp),
@@ -1252,6 +1409,98 @@ fun ArchiveNotificationSettingCard() {
                     placeholder = {
                         Text("n")
                     }
+                )
+
+                Text(
+                    text = "일 뒤",
+                    fontSize = 14.sp,
+                    color = if (isEnabled) {
+                        Color.Unspecified
+                    } else {
+                        Color.LightGray
+                    }
+                )
+            }
+        }
+    }
+}
+//creatAt D-n 계산 함수
+fun calculateScheduleNotificationDate(
+    deadline: String?,
+    daysBefore: Int
+): String {
+    if (deadline == null) {
+        return ""
+    }
+
+    val targetDate = LocalDate.parse(deadline)
+    val notificationDate = targetDate.minusDays(daysBefore.toLong())
+
+    return notificationDate.toString()
+}
+//createdAt D+n계산함수
+fun calculateArchiveNotificationDate(
+    createdAt: String,
+    daysAfter: Int
+): String {
+    val savedDate = LocalDate.parse(createdAt)
+    val notificationDate = savedDate.plusDays(daysAfter.toLong())
+
+    return notificationDate.toString()
+}
+
+@Composable
+fun ScrapListItem(
+    item: ArchiveItem,
+    showUnreadDot: Boolean = false,
+    onClick: () -> Unit = {}
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                onClick()
+            },
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = item.title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item.tags.forEach { tag ->
+                        Text(
+                            text = "#$tag",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            if (showUnreadDot) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .background(
+                            color = Color.Red,
+                            shape = CircleShape
+                        )
+                        .align(Alignment.TopEnd)
                 )
             }
         }
