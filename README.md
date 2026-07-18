@@ -89,6 +89,6 @@ Dmember Android Frontend 프로젝트입니다.
   <img src="images/Screenshot_20260716_095156.png" width="220">
   <img src="images/Screenshot_20260716_095236.png" width="220">
   <img src="images/Screenshot_20260716_095245.png" width="220">
-  <img src="Screenshot_20260718_210317.png" width="220">
+  <img src="images/Screenshot_20260718_210317.png" width="220">
   <img src="images/Screenshot_20260716_095258.png" width="220">
 </p>
