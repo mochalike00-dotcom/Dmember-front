@@ -18,16 +18,24 @@ Dmember Android Frontend 프로젝트입니다.
 
 - Calendar:
   캘린더 화면 기본 구현
-  , 달력 UI 구현
-  , 날짜 클릭 기능 구현
-  , 날짜 포맷 정리
-  , 일정 있는 날짜 자동 점 표시
-  , 연도/월 하드코딩 제거
-  , 달력 자동 생성
-  , 이전 달/  다음 달 이동
+  <br>달력 UI 구현
+  <br>날짜 클릭 기능 구현
+  <br>날짜 포맷 정리
+  <br>일정 있는 날짜 자동 점 표시
+  <br>연도/월 하드코딩 제거
+  <br>달력 자동 생성
+  <br>이전 달/  다음 달 이동
 
 - Notifications:
-  알림 화면 구현
+- 알림 설정 구조 구현
+- NotificationSetting 데이터 구조 추가
+- schedule 알림 ON/OFF 상태 관리
+- schedule 알림 방식 AI 추천 / 직접 설정 분리
+- 직접 설정 시 D-n 값 입력 구조 구현
+- wishlist / study / ideas 알림 ON/OFF 상태 관리
+- 저장일 기준 D+n 값 입력 구조 구현
+- MyPage에서 설정한 알림 값이 Notification 화면에 반영되도록 연결
+
   
 - My Page:
   계정 2개 mock data
