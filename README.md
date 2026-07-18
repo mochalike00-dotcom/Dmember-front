@@ -27,8 +27,7 @@ Dmember Android Frontend 프로젝트입니다.
   <br>이전 달/  다음 달 이동<br>
 
 - Notifications:
-- 알림 설정 구조 구현
-  <br>알림 설정 구조 구현
+  <br>알림 설정 구조 구현:
   <br>NotificationSetting 데이터 구조 추가
   <br>schedule 알림 ON/OFF 상태 관리
   <br>schedule 알림 방식 AI 추천 / 직접 설정 분리
@@ -37,7 +36,7 @@ Dmember Android Frontend 프로젝트입니다.
   <br>저장일 기준 D+n 값 입력 구조 구현
   <br>MyPage에서 설정한 알림 값이 Notification 화면에 반영되도록 연결<br>
   
-- 알림 화면 구현
+  <br>알림 화면 구현:
   <br>NotificationScreen 기본 UI 구현
   <br>schedule 알림 섹션 구현
   <br>wishlist / study / ideas 알림 섹션 구현
@@ -48,7 +47,7 @@ Dmember Android Frontend 프로젝트입니다.
   <br>리스트 아이템 내부 extraText 제거
   <br>알림 카드에는 제목 + 태그만 표시<br>
   
-- 알림 데이터 구조 정리
+  <br>알림 데이터 구조 정리:
   <br>ReminderItem 데이터 클래스 추가
   <br>ArchiveItem과 ReminderItem 역할 분리
   <br>ArchiveItem은 스크랩 원본 데이터로 사용
@@ -56,7 +55,7 @@ Dmember Android Frontend 프로젝트입니다.
   <br>notificationId를 기준으로 알림 하나하나 구분
   <br>한 게시물에 여러 알림이 올 수 있는 구조로 확장<br>
 
-- 알림 읽음 처리 구현
+  <br>알림 읽음 처리 구현:
   <br>읽지 않은 알림은 카드 오른쪽 위 빨간 점 표시
   <br>ScrapListItem에 showUnreadDot 옵션 추가
   <br>readNotificationIds 상태 추가
@@ -64,7 +63,7 @@ Dmember Android Frontend 프로젝트입니다.
   <br>클릭한 알림의 빨간 점만 사라지도록 구현
   <br>ArchiveItem.id가 아니라 ReminderItem.notificationId 기준으로 읽음 처리<br>
 
-- 한 게시물 여러 알림 테스트 구현
+  <br>한 게시물 여러 알림 테스트 구현:
   <br>flatMap을 사용해 한 ArchiveItem에서 여러 ReminderItem 생성
   <br>같은 게시물에 D-7, D-3, D-Day 같은 여러 알림이 생기는 상황 테스트
   <br>같은 게시물이 여러 번 보여도 각각 다른 notificationId를 가지도록 구현
