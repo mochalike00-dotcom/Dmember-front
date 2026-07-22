@@ -1,0 +1,382 @@
+package com.example.scrapy.ui.home
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.scrapy.components.ScrapListItem
+import com.example.scrapy.components.TagSearchSection
+import com.example.scrapy.model.ArchiveItem
+import com.example.scrapy.util.calculateDDay
+import com.example.scrapy.util.formatScheduleDate
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+@Composable
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    archiveItems: List<ArchiveItem>,
+    onItemClick: (ArchiveItem) -> Unit,
+    onEditItem: (ArchiveItem) -> Unit,
+    onDeleteItem: (ArchiveItem) -> Unit
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                start = 24.dp,
+                end = 24.dp,
+                top = 24.dp,
+                bottom = 24.dp
+            )
+    ) {
+        item{
+            Text(
+                text = "Home",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TagSearchSection(
+                items = archiveItems,
+                onItemClick = onItemClick
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        item {
+            UrgentScheduleSection(
+                archiveItems = archiveItems,
+                onItemClick = { item ->
+                    onItemClick(item)
+                }
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(36.dp))
+
+            RecentArchiveBox(
+                archiveItems = archiveItems,
+                onItemClick = { item ->
+                    onItemClick(item)
+                },
+                onEditItem = { item ->
+                    onEditItem(item)
+                },
+                onDeleteItem = { item ->
+                    onDeleteItem(item)
+                }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun UrgentScheduleSection(
+    archiveItems: List<ArchiveItem>,
+    onItemClick: (ArchiveItem) -> Unit
+) {
+    val today = LocalDate.now()
+
+    val urgentScheduleItems = archiveItems
+        .filter { item ->
+            item.category == "schedule" &&
+                    item.date != null &&
+                    !LocalDate.parse(item.date).isBefore(today)
+        }
+        .sortedBy { item ->
+            item.date
+        }
+
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "마감 임박 일정",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (urgentScheduleItems.isEmpty()) {
+            Text(
+                text = "마감 예정인 일정이 없어요.",
+                fontSize = 14.sp
+            )
+
+            return@Column
+        }
+
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            val cardSpacing = 16.dp
+            val cardWidth = (maxWidth - cardSpacing) / 2
+            val cardHeight = cardWidth * 1.45f
+
+            LazyRow(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(
+                    start = 0.dp,
+                    end = 0.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(cardSpacing)
+            ) {
+                items(urgentScheduleItems) { item ->
+                    UrgentScheduleCard(
+                        item = item,
+                        modifier = Modifier
+                            .width(cardWidth)
+                            .height(cardHeight),
+                        onClick = {
+                            onItemClick(item)
+                        }
+                    )
+                }
+            }
+
+            Text(
+                text = "‹",
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.LightGray,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = (-22).dp)
+                    .clickable {
+                        val previousIndex =
+                            (listState.firstVisibleItemIndex - 1).coerceAtLeast(0)
+
+                        coroutineScope.launch {
+                            listState.animateScrollToItem(previousIndex)
+                        }
+                    }
+            )
+
+            Text(
+                text = "›",
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.LightGray,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = 22.dp)
+                    .clickable {
+                        val nextIndex =
+                            (listState.firstVisibleItemIndex + 1)
+                                .coerceAtMost(urgentScheduleItems.lastIndex)
+
+                        coroutineScope.launch {
+                            listState.animateScrollToItem(nextIndex)
+                        }
+                    }
+            )
+        }
+    }
+}
+
+@Composable
+fun UrgentScheduleCard(
+    item: ArchiveItem,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier
+            .clickable {
+                onClick()
+            },
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = Color.Black
+        )
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (item.imageUrls.isNotEmpty()) {
+                AsyncImage(
+                    model = item.imageUrls.first(),
+                    contentDescription = "게시물 이미지",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "이미지 없음",
+                        fontSize = 10.sp,
+                        color = Color.Gray
+                    )
+                }
+            }
+
+            Divider(
+                color = Color.Gray,
+                thickness = 1.dp
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(86.dp)
+                    .background(Color(0xFFEFEFEF))
+                    .padding(
+                        start = 8.dp,
+                        end = 8.dp
+                    ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                ) {
+                    Text(
+                        text = item.title,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+
+                    Text(
+                        text = "~${formatScheduleDate(item.date)}",
+                        fontSize = 8.sp,
+                        maxLines = 1
+                    )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        item.tags.take(3).forEach { tag ->
+                            Text(
+                                text = "#$tag",
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .offset(y = 8.dp)
+                        .background(
+                            color = Color.White,
+                            shape = CircleShape
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = Color.Black,
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = calculateDDay(item.date),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RecentArchiveBox(
+    archiveItems: List<ArchiveItem>,
+    onItemClick: (ArchiveItem) -> Unit,
+    onEditItem: (ArchiveItem) -> Unit,
+    onDeleteItem: (ArchiveItem) -> Unit
+) {
+    val recentItems = archiveItems
+        .sortedByDescending { item ->
+            item.createdAt
+        }
+
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "최근 스크랩",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        recentItems.forEach { item ->
+            ScrapListItem(
+                item = item,
+                showEditActions = true,
+                onClick = {
+                    onItemClick(item)
+                },
+                onEditClick = {
+                    onEditItem(item)
+                },
+                onDeleteClick = {
+                    onDeleteItem(item)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+
