@@ -32,6 +32,7 @@ import com.example.scrapy.ui.login.SignUpScreen
 import com.example.scrapy.ui.mypage.MyPageScreen
 import com.example.scrapy.ui.notification.NotificationScreen
 import com.example.scrapy.ui.theme.ScrapyTheme
+import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -136,6 +137,7 @@ fun MainScreen(
     }
 
     Scaffold(
+        containerColor = Color.White,
         bottomBar = {
             BottomNavigationBar(
                 selectedTab = selectedTab,

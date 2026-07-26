@@ -1,6 +1,5 @@
 package com.example.scrapy.ui.login
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,10 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +20,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.TextStyle
 @Composable
 fun SignUpScreen(
     modifier: Modifier = Modifier,
@@ -46,92 +48,186 @@ fun SignUpScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(
+                horizontal = 27.dp,
+                vertical = 32.dp
+            )
     ) {
+        Spacer(
+            modifier = Modifier.height(34.dp)
+        )
+
+        Text(
+            text = "DMember",
+            fontSize = 31.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+
+        Spacer(
+            modifier = Modifier.height(78.dp)
+        )
+
         Text(
             text = "회원가입",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 31.sp,
+            fontWeight = FontWeight.ExtraBold
         )
 
         Spacer(
-            modifier = Modifier.height(32.dp)
+            modifier = Modifier.height(22.dp)
         )
 
-        OutlinedTextField(
+        Text(
+            text = "닉네임",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black
+        )
+
+        Spacer(
+            modifier = Modifier.height(6.dp)
+        )
+
+        BasicTextField(
             value = nickname,
-            onValueChange = { newNickname ->
-                nickname = newNickname
+            onValueChange = {
+                nickname = it
             },
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(text = "닉네임")
-            },
-            singleLine = true
+            singleLine = true,
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                color = Color.Black
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(38.dp)
+                .background(
+                    color = Color(0xFFE9E9E9),
+                    shape = RoundedCornerShape(6.dp)
+                )
+                .padding(
+                    horizontal = 10.dp,
+                    vertical = 6.dp
+                )
         )
 
         Spacer(
-            modifier = Modifier.height(12.dp)
+            modifier = Modifier.height(22.dp)
         )
 
-        OutlinedTextField(
+        Text(
+            text = "ID",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black
+        )
+
+        Spacer(
+            modifier = Modifier.height(6.dp)
+        )
+
+        BasicTextField(
             value = id,
-            onValueChange = { newId ->
-                id = newId
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(text = "ID")
+            onValueChange = {
+                id = it
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Text
-            )
+            ),
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                color = Color.Black
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(38.dp)
+                .background(
+                    color = Color(0xFFE9E9E9),
+                    shape = RoundedCornerShape(6.dp)
+                )
+                .padding(
+                    horizontal = 10.dp,
+                    vertical = 6.dp
+                )
         )
 
         Spacer(
-            modifier = Modifier.height(12.dp)
+            modifier = Modifier.height(22.dp)
         )
 
-        OutlinedTextField(
+        Text(
+            text = "PW",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black
+        )
+
+        Spacer(
+            modifier = Modifier.height(6.dp)
+        )
+
+        BasicTextField(
             value = password,
-            onValueChange = { newPassword ->
-                password = newPassword
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(text = "Password")
+            onValueChange = {
+                password = it
             },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
-            )
-        )
-
-        Spacer(
-            modifier = Modifier.height(24.dp)
-        )
-
-        Button(
-            onClick = onCompleteClick,
+            ),
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                color = Color.Black
+            ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
-        ) {
-            Text(text = "완료")
-        }
-
-        Spacer(
-            modifier = Modifier.height(8.dp)
+                .height(38.dp)
+                .background(
+                    color = Color(0xFFE9E9E9),
+                    shape = RoundedCornerShape(6.dp)
+                )
+                .padding(
+                    horizontal = 10.dp,
+                    vertical = 6.dp
+                )
         )
 
-        TextButton(
-            onClick = onBackClick
-        ) {
-            Text(text = "로그인으로 돌아가기")
-        }
+        Spacer(
+            modifier = Modifier.height(18.dp)
+        )
+
+        Text(
+            text = "완료",
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .clickable {
+                    onCompleteClick()
+                }
+                .padding(4.dp)
+        )
+
+        Spacer(
+            modifier = Modifier.height(4.dp)
+        )
+
+        Text(
+            text = "로그인으로 돌아가기",
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .clickable {
+                    onBackClick()
+                }
+                .padding(4.dp)
+        )
     }
 }

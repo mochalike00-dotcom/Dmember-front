@@ -1,14 +1,17 @@
 package com.example.scrapy.ui.login
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,11 +20,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.random.Random
+import androidx.compose.foundation.layout.Row
 
 @Composable
 fun InstagramLinkScreen(
@@ -35,71 +41,125 @@ fun InstagramLinkScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(
+                horizontal = 27.dp,
+                vertical = 32.dp
+            )
     ) {
+        Spacer(
+            modifier = Modifier.height(34.dp)
+        )
+
         Text(
-            text = "인스타그램 연동",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold
+            text = "DMember",
+            fontSize = 31.sp,
+            fontWeight = FontWeight.ExtraBold
         )
 
         Spacer(
-            modifier = Modifier.height(32.dp)
+            modifier = Modifier.height(78.dp)
         )
 
-        Button(
-            onClick = {
-                issuedCode = generateLinkCode()
-            },
+        Text(
+            text = "인스타그램 연동",
+            fontSize = 31.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+
+        Spacer(
+            modifier = Modifier.height(55.dp)
+        )
+
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(75.dp)
+                .background(
+                    color = Color(0xFFE9E9E9),
+                    shape = RoundedCornerShape(10.dp)
+                )
+                .clickable {
+                    issuedCode = generateLinkCode()
+                },
+            contentAlignment = Alignment.Center
         ) {
             Text(
                 text = if (issuedCode == null) {
                     "연동 코드 발급"
                 } else {
                     "연동 코드 다시 발급"
-                }
+                },
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black
             )
         }
 
         if (issuedCode != null) {
             Spacer(
-                modifier = Modifier.height(12.dp)
+                modifier = Modifier.height(28.dp)
             )
 
-            Text(
-                text = issuedCode!!,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 6.sp
-            )
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-
-            Text(
-                text = "인스타그램 “@Dmember” 디엠으로 연동 코드를 전송해주세요",
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(
-                modifier = Modifier.height(32.dp)
-            )
-
-            OutlinedButton(
-                onClick = onCompleteClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(text = "완료")
+                issuedCode!!.forEach { digit ->
+                    Box(
+                        modifier = Modifier
+                            .weight(0.8f)
+                            .height(72.dp)
+                            .border(
+                                width = 0.3.dp,
+                                color = Color.Black,
+                                shape = RoundedCornerShape(6.dp)
+                            )
+                            .background(
+                                color = Color.White,
+                                shape = RoundedCornerShape(6.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = digit.toString(),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                    }
+                }
             }
+
+            Spacer(
+                modifier = Modifier.height(35.dp)
+            )
+
+            Text(
+                text = "인스타그램 “@DMember” DM으로 연동 코드를 전송해주세요",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                color = Color.Black,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(
+                modifier = Modifier.height(24.dp)
+            )
+
+            Text(
+                text = "완료",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .clickable {
+                        onCompleteClick()
+                    }
+                    .padding(4.dp)
+            )
         }
     }
 }

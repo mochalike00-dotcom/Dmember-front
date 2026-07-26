@@ -1,21 +1,12 @@
 package com.example.scrapy.ui.notification
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +28,7 @@ import com.example.scrapy.util.calculateArchiveNotificationDate
 import com.example.scrapy.util.calculatePersonalScheduleNotificationDate
 import com.example.scrapy.util.calculateScheduleNotificationDate
 import com.example.scrapy.util.hasNotificationArrived
+
 
 @Composable
 fun NotificationScreen(
@@ -129,27 +121,38 @@ fun NotificationScreen(
         }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White),
         contentPadding = PaddingValues(
-            start = 24.dp,
-            end = 24.dp,
-            top = 24.dp,
+            start = 27.dp,
+            end = 27.dp,
+            top = 32.dp,
             bottom = 24.dp
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // 상단 제목
         item {
+            Spacer(
+                modifier = Modifier.height(34.dp)
+            )
+
             Text(
                 text = "Notifications",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 31.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.Black
             )
         }
 
         item {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(22.dp)
+            )
         }
 
+        // schedule 섹션 헤더
         item {
             NotificationSectionHeader(
                 title = "schedule",
@@ -157,38 +160,49 @@ fun NotificationScreen(
             )
         }
 
-        items(arrivedScheduleReminders) { reminder ->
-            ScrapListItem(
-                item = reminder.archiveItem,
-                showUnreadDot =
-                    reminder.notificationId !in readNotificationIds,
-                onClick = {
-                    onNotificationRead(reminder.notificationId)
-                    onItemClick(reminder.archiveItem)
-                }
-            )
-        }
-
-        items(
-            items = personalScheduleReminders,
-            key = { reminder ->
-                reminder.notificationId
-            }
-        ) { reminder ->
-            PersonalScheduleNotificationItem(
-                reminder = reminder,
-                showUnreadDot =
-                    reminder.notificationId !in readNotificationIds,
-                onClick = {
-                    onNotificationRead(reminder.notificationId)
-                }
-            )
-        }
-
+        // schedule 알림 목록
         item {
-            Spacer(modifier = Modifier.height(16.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        width = 0.4.dp,
+                        color = Color.Black,
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                    .padding(19.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                arrivedScheduleReminders.forEach { reminder ->
+                    ScrapListItem(
+                        item = reminder.archiveItem,
+                        showUnreadDot =
+                            reminder.notificationId !in readNotificationIds,
+                        onClick = {
+                            onNotificationRead(reminder.notificationId)
+                            onItemClick(reminder.archiveItem)
+                        }
+                    )
+                }
+                personalScheduleReminders.forEach { reminder ->
+                    PersonalScheduleNotificationItem(
+                        reminder = reminder,
+                        showUnreadDot =
+                            reminder.notificationId !in readNotificationIds,
+                        onClick = {
+                            onNotificationRead(reminder.notificationId)
+                        }
+                    )
+                }
+            }
+        }
+        item {
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
         }
 
+        // wishlist / study / ideas 섹션 헤더
         item {
             NotificationSectionHeader(
                 title = "remind(wishlist / study / ideas)",
@@ -196,16 +210,31 @@ fun NotificationScreen(
             )
         }
 
-        items(arrivedArchiveReminders) { reminder ->
-            ScrapListItem(
-                item = reminder.archiveItem,
-                showUnreadDot =
-                    reminder.notificationId !in readNotificationIds,
-                onClick = {
-                    onNotificationRead(reminder.notificationId)
-                    onItemClick(reminder.archiveItem)
+        // archive 알림 목록
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        width = 0.4.dp,
+                        color = Color.Black,
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                    .padding(19.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                arrivedArchiveReminders.forEach { reminder ->
+                    ScrapListItem(
+                        item = reminder.archiveItem,
+                        showUnreadDot =
+                            reminder.notificationId !in readNotificationIds,
+                        onClick = {
+                            onNotificationRead(reminder.notificationId)
+                            onItemClick(reminder.archiveItem)
+                        }
+                    )
                 }
-            )
+            }
         }
     }
 }
@@ -277,20 +306,24 @@ fun NotificationSectionHeader(
     settingText: String
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Bottom
     ) {
         Text(
             text = title,
             fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
         )
 
         Text(
             text = settingText,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
         )
     }
 }

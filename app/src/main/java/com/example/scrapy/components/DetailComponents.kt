@@ -1,6 +1,7 @@
 package com.example.scrapy.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,26 +11,29 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,11 +52,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.scrapy.model.ArchiveItem
 
@@ -189,88 +199,146 @@ fun EditableDetailTags(
     onAddTag: () -> Unit
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             tags.forEach { tag ->
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Row(
-                        modifier = Modifier.padding(
-                            start = 12.dp,
-                            end = 4.dp,
+                Row(
+                    modifier = Modifier
+                        .background(
+                            color = Color(0xFFE9E9E9),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .padding(
+                            start = 10.dp,
+                            end = 7.dp,
                             top = 4.dp,
                             bottom = 4.dp
                         ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = tag,
-                            fontSize = 13.sp
-                        )
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = tag,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black
+                    )
 
-                        IconButton(
-                            onClick = {
+                    Spacer(
+                        modifier = Modifier.width(5.dp)
+                    )
+
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "태그 삭제",
+                        tint = Color.Black,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clickable {
                                 onDeleteTag(tag)
-                            },
-                            modifier = Modifier.size(28.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "태그 삭제",
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
+                            }
+                    )
                 }
             }
 
-            IconButton(
-                onClick = onAddButtonClick
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "태그 추가"
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = "태그 추가",
+                tint = Color.Black,
+                modifier = Modifier
+                    .size(27.dp)
+                    .clickable {
+                        onAddButtonClick()
+                    }
+                    .padding(2.dp)
+            )
         }
 
         if (isAddingTag) {
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedTextField(
+                BasicTextField(
                     value = newTag,
                     onValueChange = onNewTagChange,
-                    modifier = Modifier.weight(1f),
-                    placeholder = {
-                        Text("새 태그")
-                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = {
-                            onAddTag()
+                            if (newTag.isNotBlank()) {
+                                onAddTag()
+                            }
                         }
-                    )
+                    ),
+                    textStyle = TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black
+                    ),
+                    modifier = Modifier
+                        .widthIn(min = 100.dp, max = 180.dp)
+                        .height(34.dp),
+                    decorationBox = { innerTextField ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    color = Color(0xFFE9E9E9),
+                                    shape = RoundedCornerShape(20.dp)
+                                )
+                                .padding(horizontal = 10.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (newTag.isBlank()) {
+                                Text(
+                                    text = "새 태그",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color.Black.copy(alpha = 0.3f)
+                                )
+                            }
+
+                            innerTextField()
+                        }
+                    }
                 )
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(
+                    modifier = Modifier.width(8.dp)
+                )
 
-                TextButton(
-                    onClick = onAddTag,
-                    enabled = newTag.isNotBlank()
-                ) {
-                    Text("추가")
-                }
+                Text(
+                    text = "추가",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (newTag.isNotBlank()) {
+                        Color.Black
+                    } else {
+                        Color.Black.copy(alpha = 0.3f)
+                    },
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier
+                        .clickable(
+                            enabled = newTag.isNotBlank()
+                        ) {
+                            onAddTag()
+                        }
+                        .padding(
+                            horizontal = 4.dp,
+                            vertical = 5.dp
+                        )
+                )
             }
         }
     }
@@ -369,7 +437,7 @@ fun EditableTagChip(
     ExperimentalMaterial3Api::class,
     ExperimentalLayoutApi::class
 )
-@Composable //리스트에서수정
+@Composable
 fun EditArchiveItemDialog(
     item: ArchiveItem,
     onDismiss: () -> Unit,
@@ -437,208 +505,381 @@ fun EditArchiveItemDialog(
         isAddingTag = false
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "게시물 수정",
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 26.dp),
+            shape = RoundedCornerShape(10.dp),
+            color = Color.White,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
+        ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = 16.dp,
+                        vertical = 18.dp
+                    ),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                OutlinedTextField(
-                    value = editedTitle,
-                    onValueChange = { newTitle ->
-                        editedTitle = newTitle
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = {
-                        Text("제목")
-                    },
-                    singleLine = true
-                )
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                // 제목
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(42.dp)
+                        .background(
+                            color = Color(0xFFE9E9E9),
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Spacer(
+                        modifier = Modifier.width(16.dp)
+                    )
                     Text(
-                        text = "태그",
-                        fontWeight = FontWeight.SemiBold
+                        text = "제목",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black
                     )
 
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        editedTags.forEach { tag ->
-                            EditableTagChip(
-                                tag = tag,
-                                onDeleteClick = {
-                                    editedTags = editedTags.filterNot {
-                                        it == tag
-                                    }
-                                }
-                            )
-                        }
+                    Spacer(
+                        modifier = Modifier.width(16.dp)
+                    )
 
-                        Surface(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clickable {
-                                    isAddingTag = true
-                                },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = "태그 추가",
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+                    BasicTextField(
+                        value = editedTitle,
+                        onValueChange = { value ->
+                            editedTitle = value
+                        },
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Black
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
-                    if (isAddingTag) {
+                // 태그 목록
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    editedTags.forEach { tag ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .background(
+                                    color = Color(0xFFE9E9E9),
+                                    shape = RoundedCornerShape(20.dp)
+                                )
+                                .padding(
+                                    start = 10.dp,
+                                    end = 7.dp,
+                                    top = 5.dp,
+                                    bottom = 5.dp
+                                ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedTextField(
-                                value = newTag,
-                                onValueChange = { value ->
-                                    newTag = value
-                                },
-                                modifier = Modifier.weight(1f),
-                                placeholder = {
-                                    Text("새 태그")
-                                },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(
-                                    imeAction = ImeAction.Done
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onDone = {
-                                        addNewTag()
-                                    }
-                                )
+                            Text(
+                                text = tag,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Black
                             )
 
                             Spacer(
-                                modifier = Modifier.width(8.dp)
+                                modifier = Modifier.width(5.dp)
                             )
 
-                            TextButton(
-                                onClick = {
-                                    addNewTag()
-                                },
-                                enabled = newTag.text.isNotBlank()
-                            ) {
-                                Text("추가")
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "태그 삭제",
+                                tint = Color.Black,
+                                modifier = Modifier
+                                    .size(15.dp)
+                                    .clickable {
+                                        editedTags = editedTags.filterNot {
+                                            it == tag
+                                        }
+                                    }
+                            )
                         }
+                    }
+
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "태그 추가",
+                        tint = Color.Black,
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clickable {
+                                isAddingTag = true
+                            }
+                            .padding(2.dp)
+                    )
+                }
+
+                // 새 태그 입력
+                if (isAddingTag) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BasicTextField(
+                            value = newTag,
+                            onValueChange = { value ->
+                                newTag = value
+                            },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    addNewTag()
+                                }
+                            ),
+                            textStyle = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Black
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp),
+                            decorationBox = { innerTextField ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            color = Color(0xFFE9E9E9),
+                                            shape = RoundedCornerShape(6.dp)
+                                        )
+                                        .padding(horizontal = 10.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    if (newTag.text.isBlank()) {
+                                        Text(
+                                            text = "새 태그",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color.Black.copy(alpha = 0.3f)
+                                        )
+                                    }
+
+                                    innerTextField()
+                                }
+                            }
+                        )
+
+                        Spacer(
+                            modifier = Modifier.width(8.dp)
+                        )
+
+                        Text(
+                            text = "추가",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (newTag.text.isNotBlank()) {
+                                Color.Black
+                            } else {
+                                Color.Black.copy(alpha = 0.3f)
+                            },
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier
+                                .clickable(
+                                    enabled = newTag.text.isNotBlank()
+                                ) {
+                                    addNewTag()
+                                }
+                                .padding(5.dp)
+                        )
                     }
                 }
 
-                ExposedDropdownMenuBox(
-                    expanded = categoryMenuExpanded,
-                    onExpandedChange = {
-                        categoryMenuExpanded = !categoryMenuExpanded
-                    }
+                // 카테고리 + 날짜
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedTextField(
-                        value = editedCategory,
-                        onValueChange = {},
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(),
-                        label = {
-                            Text("카테고리")
-                        },
-                        readOnly = true,
-                        trailingIcon = {
+                    ExposedDropdownMenuBox(
+                        expanded = categoryMenuExpanded,
+                        onExpandedChange = {
+                            categoryMenuExpanded = !categoryMenuExpanded
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .menuAnchor()
+                                .background(
+                                    color = Color(0xFFE9E9E9),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable {
+                                    categoryMenuExpanded = true
+                                }
+                                .padding(
+                                    horizontal = 12.dp,
+                                    vertical = 7.dp
+                                ),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = editedCategory,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Black
+                            )
+
+                            Spacer(
+                                modifier = Modifier.width(5.dp)
+                            )
+
                             ExposedDropdownMenuDefaults.TrailingIcon(
                                 expanded = categoryMenuExpanded
                             )
                         }
-                    )
 
-                    ExposedDropdownMenu(
-                        expanded = categoryMenuExpanded,
-                        onDismissRequest = {
-                            categoryMenuExpanded = false
-                        }
-                    ) {
-                        categories.forEach { category ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = category
-                                    )
-                                },
-                                onClick = {
-                                    editedCategory = category
-                                    categoryMenuExpanded = false
-                                }
-                            )
+                        ExposedDropdownMenu(
+                            expanded = categoryMenuExpanded,
+                            onDismissRequest = {
+                                categoryMenuExpanded = false
+                            }
+                        ) {
+                            categories.forEach { category ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = category,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    },
+                                    onClick = {
+                                        editedCategory = category
+                                        categoryMenuExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
-                }
-                if (editedCategory == "schedule") {
-                    Spacer(modifier = Modifier.height(12.dp))
 
-                    OutlinedTextField(
-                        value = editedDate,
-                        onValueChange = { value ->
-                            editedDate = value
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = {
-                            Text("날짜")
-                        },
-                        placeholder = {
-                            Text("YYYY-MM-DD")
-                        },
-                        singleLine = true
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onSave(
-                        item.copy(
-                            title = editedTitle.trim(),
-                            tags = editedTags,
-                            category = editedCategory,
-                            date = if (editedCategory == "schedule") {
-                                editedDate.trim().ifBlank { null }
-                            } else {
-                                null
+                    if (editedCategory == "schedule") {
+                        Spacer(
+                            modifier = Modifier.width(8.dp)
+                        )
+
+                        BasicTextField(
+                            value = editedDate,
+                            onValueChange = { value ->
+                                editedDate = value
+                            },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Black,
+                                textAlign = TextAlign.Center
+                            ),
+                            modifier = Modifier
+                                .width(126.dp)
+                                .height(36.dp),
+                            decorationBox = { innerTextField ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            color = Color(0xFFE9E9E9),
+                                            shape = RoundedCornerShape(10.dp)
+                                        )
+                                        .padding(horizontal = 9.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (editedDate.isBlank()) {
+                                        Text(
+                                            text = "YYYY-MM-DD",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color.Black.copy(alpha = 0.3f)
+                                        )
+                                    }
+
+                                    innerTextField()
+                                }
                             }
                         )
+                    }
+                }
+
+                // 취소 / 저장
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "취소",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .clickable {
+                                onDismiss()
+                            }
+                            .padding(6.dp)
                     )
-                },
-                enabled = canSave
-            ) {
-                Text("저장")
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss
-            ) {
-                Text("취소")
+
+                    Spacer(
+                        modifier = Modifier.width(12.dp)
+                    )
+
+                    Text(
+                        text = "저장",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (canSave) {
+                            Color.Black
+                        } else {
+                            Color.Black.copy(alpha = 0.3f)
+                        },
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .clickable(enabled = canSave) {
+                                onSave(
+                                    item.copy(
+                                        title = editedTitle.trim(),
+                                        tags = editedTags,
+                                        category = editedCategory,
+                                        date = if (
+                                            editedCategory == "schedule"
+                                        ) {
+                                            editedDate
+                                                .trim()
+                                                .ifBlank { null }
+                                        } else {
+                                            null
+                                        }
+                                    )
+                                )
+                            }
+                            .padding(6.dp)
+                    )
+                }
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -647,32 +888,94 @@ fun DeleteArchiveItemDialog(
     onDismiss: () -> Unit,
     onDelete: () -> Unit
 ) {
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text("게시물 삭제")
-        },
-        text = {
-            Text(
-                text = "\"${item.title}\" 게시물을 삭제하시겠습니까?"
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onDelete
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 27.dp)
+                .border(
+                    width = 0.4.dp,
+                    color = Color.Black,
+                    shape = RoundedCornerShape(10.dp)
+                ),
+            shape = RoundedCornerShape(10.dp),
+            color = Color.White,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "삭제",
-                    color = MaterialTheme.colorScheme.error
+                    text = "게시물을 삭제하시겠습니까?",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Black,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = 20.dp,
+                            vertical = 64.dp
+                        )
                 )
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss
-            ) {
-                Text("취소")
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .background(
+                            color = Color(0xFFE9E9E9)
+                        ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable {
+                                onDelete()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "예",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Black
+                        )
+                    }
+
+                    VerticalDivider(
+                        modifier = Modifier
+                            .fillMaxHeight(),
+                        thickness = 0.4.dp,
+                        color = Color.Black
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable {
+                                onDismiss()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "아니요",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Red
+                        )
+                    }
+                }
             }
         }
-    )
+    }
 }

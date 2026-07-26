@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +26,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.Divider
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -42,9 +45,11 @@ import com.example.scrapy.components.ScrapListItem
 import com.example.scrapy.components.TagSearchSection
 import com.example.scrapy.model.ArchiveItem
 import com.example.scrapy.util.calculateDDay
-import com.example.scrapy.util.formatScheduleDate
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import androidx.compose.ui.res.painterResource
+import com.example.scrapy.R
+import androidx.compose.material3.Icon
 
 @Composable
 fun HomeScreen(
@@ -55,7 +60,7 @@ fun HomeScreen(
     onDeleteItem: (ArchiveItem) -> Unit
 ) {
     LazyColumn(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(
                 start = 24.dp,
@@ -65,14 +70,7 @@ fun HomeScreen(
             )
     ) {
         item{
-            Text(
-                text = "Home",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
+            Spacer(modifier = Modifier.height(34.dp))
             TagSearchSection(
                 items = archiveItems,
                 onItemClick = onItemClick
@@ -134,17 +132,22 @@ fun UrgentScheduleSection(
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
-            text = "마감 임박 일정",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
+            text = "마감 임박",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(
+            modifier = Modifier.height(12.dp)
+        )
 
         if (urgentScheduleItems.isEmpty()) {
             Text(
                 text = "마감 예정인 일정이 없어요.",
-                fontSize = 14.sp
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Gray
             )
 
             return@Column
@@ -155,7 +158,7 @@ fun UrgentScheduleSection(
         ) {
             val cardSpacing = 16.dp
             val cardWidth = (maxWidth - cardSpacing) / 2
-            val cardHeight = cardWidth * 1.45f
+            val cardHeight = cardWidth * 1.4f
 
             LazyRow(
                 state = listState,
@@ -179,42 +182,51 @@ fun UrgentScheduleSection(
                 }
             }
 
-            Text(
-                text = "‹",
-                fontSize = 48.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.LightGray,
+            IconButton(
+                onClick = {
+                    val previousIndex =
+                        (listState.firstVisibleItemIndex - 1)
+                            .coerceAtLeast(0)
+
+                    coroutineScope.launch {
+                        listState.animateScrollToItem(previousIndex)
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .offset(x = (-22).dp)
-                    .clickable {
-                        val previousIndex =
-                            (listState.firstVisibleItemIndex - 1).coerceAtLeast(0)
+                    .offset(x = (-26).dp)
+                    .size(28.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.left),
+                    contentDescription = "이전 일정",
+                    modifier = Modifier.size(18.dp),
+                    tint = Color.Unspecified
+                )
+            }
 
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(previousIndex)
-                        }
+            IconButton(
+                onClick = {
+                    val nextIndex =
+                        (listState.firstVisibleItemIndex + 1)
+                            .coerceAtMost(urgentScheduleItems.lastIndex)
+
+                    coroutineScope.launch {
+                        listState.animateScrollToItem(nextIndex)
                     }
-            )
-
-            Text(
-                text = "›",
-                fontSize = 48.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.LightGray,
+                },
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .offset(x = 22.dp)
-                    .clickable {
-                        val nextIndex =
-                            (listState.firstVisibleItemIndex + 1)
-                                .coerceAtMost(urgentScheduleItems.lastIndex)
-
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(nextIndex)
-                        }
-                    }
-            )
+                    .offset(x = 26.dp)
+                    .size(28.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.right),
+                    contentDescription = "다음 일정",
+                    modifier = Modifier.size(18.dp),
+                    tint = Color.Unspecified
+                )
+            }
         }
     }
 }
@@ -230,10 +242,13 @@ fun UrgentScheduleCard(
             .clickable {
                 onClick()
             },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(10.dp),
         border = BorderStroke(
-            width = 1.dp,
+            width = 0.4.dp,
             color = Color.Black
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
         )
     ) {
         Column(
@@ -245,14 +260,14 @@ fun UrgentScheduleCard(
                     contentDescription = "게시물 이미지",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .height(156.dp),
                     contentScale = ContentScale.Crop
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
+                        .height(156.dp)
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
@@ -264,63 +279,81 @@ fun UrgentScheduleCard(
                 }
             }
 
-            Divider(
-                color = Color.Gray,
-                thickness = 1.dp
+            HorizontalDivider(
+                color = Color.Black,
+                thickness = 0.7.dp
             )
 
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(86.dp)
+                    .height(90.dp)
                     .background(Color(0xFFEFEFEF))
                     .padding(
-                        start = 8.dp,
-                        end = 8.dp
-                    ),
-                verticalAlignment = Alignment.CenterVertically
+                        start = 10.dp,
+                        top = 8.dp,
+                        end = 8.dp,
+                        bottom = 8.dp
+                    )
             ) {
+                // 제목과 날짜는 왼쪽 위
                 Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopStart)
                 ) {
                     Text(
                         text = item.title,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
+                        modifier = Modifier.fillMaxWidth(),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        lineHeight = 15.sp
                     )
 
-                    Text(
-                        text = "~${formatScheduleDate(item.date)}",
-                        fontSize = 8.sp,
-                        maxLines = 1
-                    )
+                }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        item.tags.take(3).forEach { tag ->
+                // 태그는 왼쪽 아래
+                FlowRow(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(end = 36.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    item.tags.take(3).forEach { tag ->
+                        Box(
+                            modifier = Modifier
+                                .border(
+                                    width = 0.4.dp,
+                                    color = Color.Black,
+                                    shape = RoundedCornerShape(20.dp)
+                                )
+                                .padding(
+                                    horizontal = 6.dp,
+                                    vertical = 2.dp
+                                )
+                        ) {
                             Text(
-                                text = "#$tag",
+                                text = tag,
                                 fontSize = 8.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Black,
                                 maxLines = 1
                             )
                         }
                     }
                 }
 
+                // D-day는 오른쪽 아래
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
-                        .offset(y = 8.dp)
-                        .background(
-                            color = Color.White,
-                            shape = CircleShape
-                        )
+                        .align(Alignment.BottomEnd)
+                        .size(33.dp)
                         .border(
-                            width = 1.dp,
+                            width = 0.4.dp,
                             color = Color.Black,
                             shape = CircleShape
                         ),
@@ -328,8 +361,9 @@ fun UrgentScheduleCard(
                 ) {
                     Text(
                         text = calculateDDay(item.date),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
                     )
                 }
             }
@@ -354,28 +388,48 @@ fun RecentArchiveBox(
     ) {
         Text(
             text = "최근 스크랩",
-            fontSize = 20.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        recentItems.forEach { item ->
-            ScrapListItem(
-                item = item,
-                showEditActions = true,
-                onClick = {
-                    onItemClick(item)
-                },
-                onEditClick = {
-                    onEditItem(item)
-                },
-                onDeleteClick = {
-                    onDeleteItem(item)
-                }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(
+                width = 0.4.dp,
+                color = Color.Black
+            ),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 0.dp
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(19.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                recentItems.forEach { item ->
+                    ScrapListItem(
+                        item = item,
+                        showEditActions = true,
+                        onClick = {
+                            onItemClick(item)
+                        },
+                        onEditClick = {
+                            onEditItem(item)
+                        },
+                        onDeleteClick = {
+                            onDeleteItem(item)
+                        }
+                    )
+                }
+            }
         }
     }
 }

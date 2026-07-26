@@ -1,6 +1,9 @@
 package com.example.scrapy.ui.archive
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.scrapy.components.TagSearchSection
 import com.example.scrapy.model.ArchiveItem
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun ArchiveScreen(
@@ -53,67 +58,74 @@ fun ArchiveScreen(
 
     if (selectedCategory == null) {
         Column(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
+                .background(Color.White)
                 .padding(
-                    start = 24.dp,
-                    end = 24.dp,
-                    top = 60.dp,
-                    bottom = 24.dp
+                    horizontal = 27.dp,
+                    vertical = 32.dp
                 )
         ) {
-            Text(
-                text = "Archive",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
+            Spacer(
+                modifier = Modifier.height(34.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = "Archive",
+                fontSize = 31.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.Black
+            )
+
+            Spacer(
+                modifier = Modifier.height(39.dp)
+            )
 
             TagSearchSection(
                 items = archiveItems,
                 onItemClick = onItemClick
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            ArchiveCategoryButton(
-                text = "schedule",
-                count = scheduleCount,
-                onClick = {
-                    selectedCategory = "schedule"
-                }
+            Spacer(
+                modifier = Modifier.height(31.dp)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(26.dp)
+            ) {
+                ArchiveCategoryButton(
+                    text = "schedule",
+                    count = scheduleCount,
+                    onClick = {
+                        selectedCategory = "schedule"
+                    }
+                )
 
-            ArchiveCategoryButton(
-                text = "wishlist",
-                count = wishlistCount,
-                onClick = {
-                    selectedCategory = "wishlist"
-                }
-            )
+                ArchiveCategoryButton(
+                    text = "wishlist",
+                    count = wishlistCount,
+                    onClick = {
+                        selectedCategory = "wishlist"
+                    }
+                )
 
-            Spacer(modifier = Modifier.height(12.dp))
+                ArchiveCategoryButton(
+                    text = "study",
+                    count = studyCount,
+                    onClick = {
+                        selectedCategory = "study"
+                    }
+                )
 
-            ArchiveCategoryButton(
-                text = "study",
-                count = studyCount,
-                onClick = {
-                    selectedCategory = "study"
-                }
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            ArchiveCategoryButton(
-                text = "ideas",
-                count = ideasCount,
-                onClick = {
-                    selectedCategory = "ideas"
-                }
-            )
+                ArchiveCategoryButton(
+                    text = "ideas",
+                    count = ideasCount,
+                    onClick = {
+                        selectedCategory = "ideas"
+                    }
+                )
+            }
         }
     } else {
         ArchiveCategoryScreen(
@@ -139,29 +151,43 @@ fun ArchiveCategoryButton(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .height(74.dp)
             .clickable {
                 onClick()
             },
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFF3F3F3)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 0.dp
+        )
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+                .fillMaxSize()
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = text,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(
+                modifier = Modifier.weight(1f)
+            )
 
             Text(
                 text = "${count}개",
                 fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = FontWeight.Medium,
+                color = Color.Black
             )
         }
     }

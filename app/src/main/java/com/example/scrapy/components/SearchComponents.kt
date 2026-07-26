@@ -23,6 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.scrapy.model.ArchiveItem
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+
 
 //태그검색시단어중일부만입력해도검색가능하게하는함수
 fun filterItemsByTag(
@@ -72,37 +81,79 @@ fun TagSearchSection(
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { value ->
-                searchQuery = value
-            },
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = {
-                Text("태그 검색")
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "태그 검색"
-                )
-            },
-            trailingIcon = {
-                if (searchQuery.isNotBlank()) {
-                    IconButton(
-                        onClick = {
-                            searchQuery = ""
-                        }
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            BasicTextField(
+                value = searchQuery,
+                onValueChange = { value ->
+                    searchQuery = value
+                },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 15.sp,
+                    color = Color.Black
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .background(
+                        color = Color(0xFFE9E9E9),
+                        shape = RoundedCornerShape(7.dp)
+                    ),
+                decorationBox = { innerTextField ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "검색어 지우기"
-                        )
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = "검색할 태그를 입력하세요",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color.Gray
+                                )
+                            }
+
+                            innerTextField()
+                        }
+
+                        if (searchQuery.isNotBlank()) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "검색어 지우기",
+                                tint = Color.Black,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clickable {
+                                        searchQuery = ""
+                                    }
+                            )
+                        }
                     }
                 }
-            }
-        )
+            )
+
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "태그 검색",
+                tint = Color.Black,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable {
+                        // 검색 버튼을 눌렀을 때 실행할 코드
+                    }
+            )
+        }
+
 
         if (searchQuery.isNotBlank()) {
             Spacer(modifier = Modifier.height(12.dp))
