@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,10 +30,11 @@ import androidx.compose.ui.text.TextStyle
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    onLoginClick: () -> Unit,
+    errorMessage: String?,
+    onLoginClick: (loginId: String, password: String) -> Unit,
     onSignUpClick: () -> Unit
 ) {
-    var id by remember {
+    var loginId by remember {
         mutableStateOf("")
     }
 
@@ -85,9 +87,9 @@ fun LoginScreen(
         )
 
         BasicTextField(
-            value = id,
+            value = loginId,
             onValueChange = {
-                id = it
+                loginId = it
             },
             singleLine = true,
             textStyle = TextStyle(
@@ -160,7 +162,7 @@ fun LoginScreen(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .clickable {
-                    onLoginClick()
+                    onLoginClick(loginId, password)
                 }
                 .padding(4.dp)
         )
@@ -183,5 +185,19 @@ fun LoginScreen(
                 }
                 .padding(4.dp)
         )
+        Spacer(
+            modifier = Modifier.height(16.dp)
+        )
+
+        if (!errorMessage.isNullOrBlank()) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(4.dp)
+            )
+        }
     }
 }

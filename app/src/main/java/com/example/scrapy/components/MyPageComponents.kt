@@ -45,6 +45,8 @@ import com.example.scrapy.model.NotificationSetting
 @Composable
 fun AccountLinkCodeDialog(
     linkCode: String,
+    errorMessage: String?,
+    isLoading: Boolean,
     onDismiss: () -> Unit,
     onLinkComplete: () -> Unit
 ) {
@@ -131,9 +133,23 @@ fun AccountLinkCodeDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(
-                    modifier = Modifier.height(24.dp)
-                )
+
+                if (errorMessage != null) {
+                    Spacer(
+                        modifier = Modifier.height(12.dp)
+                    )
+
+                    Text(
+                        text = errorMessage,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -161,19 +177,23 @@ fun AccountLinkCodeDialog(
                     )
 
                     Text(
-                        text = "확인",
+                        text = if (isLoading) {
+                            "확인 중..."
+                        } else {
+                            "확인"
+                        },
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.Black,
-                        textDecoration = TextDecoration.Underline,
+                        color = if (isLoading) {
+                            Color.Black.copy(alpha = 0.4f)
+                        } else {
+                            Color.Black
+                        },
                         modifier = Modifier
-                            .clickable {
+                            .clickable(enabled = !isLoading) {
                                 onLinkComplete()
                             }
-                            .padding(
-                                horizontal = 8.dp,
-                                vertical = 6.dp
-                            )
+                            .padding(8.dp)
                     )
                 }
             }
@@ -183,7 +203,8 @@ fun AccountLinkCodeDialog(
 
 @Composable
 fun AccountLinkItem(
-    account: ConnectedAccount,
+    accountName: String,
+    isConnected: Boolean,
     onStatusClick: () -> Unit
 ) {
     Row(
@@ -197,21 +218,21 @@ fun AccountLinkItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "@${account.name.removePrefix("@")}",
+            text = "@${accountName.removePrefix("@")}",
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             color = Color.Black
         )
 
         Text(
-            text = if (account.isConnected) {
+            text = if (isConnected) {
                 "연동됨"
             } else {
                 "연동 해제됨"
             },
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
-            color = if (account.isConnected) {
+            color = if (isConnected) {
                 Color(0xFF3FAE5A)
             } else {
                 Color.Black.copy(alpha = 0.35f)
@@ -227,10 +248,9 @@ fun AccountLinkItem(
         )
     }
 }
-
 @Composable
-fun AccountConnectionDialog(
-    account: ConnectedAccount,
+fun AccountUnlinkDialog(
+    accountName: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -264,11 +284,7 @@ fun AccountConnectionDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (account.isConnected) {
-                            "@${account.name.removePrefix("@")} 연동을 해제하시겠습니까?"
-                        } else {
-                            "@${account.name.removePrefix("@")} 계정을 연동하시겠습니까?"
-                        },
+                        text = "@${accountName.removePrefix("@")} 연동을 해제하시겠습니까?",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Black,
@@ -281,9 +297,7 @@ fun AccountConnectionDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
-                        .background(
-                            color = Color(0xFFE9E9E9)
-                        ),
+                        .background(Color(0xFFE9E9E9)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -298,14 +312,12 @@ fun AccountConnectionDialog(
                         Text(
                             text = "예",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.Black
+                            fontWeight = FontWeight.Medium
                         )
                     }
 
                     VerticalDivider(
-                        modifier = Modifier
-                            .fillMaxHeight(),
+                        modifier = Modifier.fillMaxHeight(),
                         thickness = 0.4.dp,
                         color = Color.Black
                     )
@@ -362,49 +374,6 @@ fun ScheduleNotificationSettingCard(
                 fontWeight = FontWeight.Medium,
                 color = Color.Black
             )
-
-            Row(
-                modifier = Modifier.clickable {
-                    onNotificationSettingChange(
-                        notificationSetting.copy(
-                            schedulePushEnabled = !isPushEnabled
-                        )
-                    )
-                },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "push 알림",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (isPushEnabled) {
-                        Color.Black
-                    } else {
-                        Color.Black.copy(alpha = 0.35f)
-                    }
-                )
-
-                Spacer(
-                    modifier = Modifier.width(6.dp)
-                )
-
-                Icon(
-                    painter = painterResource(
-                        if (isPushEnabled) {
-                            R.drawable.on_icon
-                        } else {
-                            R.drawable.off_icon
-                        }
-                    ),
-                    contentDescription = if (isPushEnabled) {
-                        "push 알림 켜짐"
-                    } else {
-                        "push 알림 꺼짐"
-                    },
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
         }
 
         Spacer(
@@ -597,45 +566,6 @@ fun ArchiveNotificationSettingCard(
                 fontWeight = FontWeight.Medium,
                 color = Color.Black
             )
-
-            Row(
-                modifier = Modifier.clickable {
-                    onNotificationSettingChange(
-                        notificationSetting.copy(
-                            archivePushEnabled = !isPushEnabled
-                        )
-                    )
-                },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "push 알림",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Black
-                )
-
-                Spacer(
-                    modifier = Modifier.width(6.dp)
-                )
-
-                Icon(
-                    painter = painterResource(
-                        if (isPushEnabled) {
-                            R.drawable.on_icon
-                        } else {
-                            R.drawable.off_icon
-                        }
-                    ),
-                    contentDescription = if (isPushEnabled) {
-                        "push 알림 켜짐"
-                    } else {
-                        "push 알림 꺼짐"
-                    },
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
         }
 
         Spacer(

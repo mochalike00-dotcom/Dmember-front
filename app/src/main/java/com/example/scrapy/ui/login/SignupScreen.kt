@@ -24,20 +24,26 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.TextStyle
 @Composable
 fun SignUpScreen(
     modifier: Modifier = Modifier,
-    onCompleteClick: () -> Unit,
+    errorMessage: String?,
+    onCompleteClick: (
+        loginId: String,
+        password: String,
+        nickname: String
+    ) -> Unit,
     onBackClick: () -> Unit
-) {
+){
     var nickname by remember {
         mutableStateOf("")
     }
 
-    var id by remember {
+    var loginId by remember {
         mutableStateOf("")
     }
 
@@ -127,9 +133,9 @@ fun SignUpScreen(
         )
 
         BasicTextField(
-            value = id,
+            value = loginId,
             onValueChange = {
-                id = it
+                loginId = it
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -207,7 +213,11 @@ fun SignUpScreen(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .clickable {
-                    onCompleteClick()
+                    onCompleteClick(
+                        loginId,
+                        password,
+                        nickname
+                    )
                 }
                 .padding(4.dp)
         )
@@ -229,5 +239,18 @@ fun SignUpScreen(
                 }
                 .padding(4.dp)
         )
+        Spacer(
+            modifier = Modifier.height(16.dp)
+        )
+        if (!errorMessage.isNullOrBlank()) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(4.dp)
+            )
+        }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,7 +55,11 @@ fun CalendarScreen(
     modifier: Modifier = Modifier,
     archiveItems: List<ArchiveItem>,
     personalSchedules: List<PersonalSchedule>,
-    onAddPersonalSchedule: (PersonalSchedule) -> Unit,
+    onAddPersonalSchedule: (
+        title: String,
+        date: String,
+        reminderDaysBefore: Int
+    ) -> Unit,
     onItemClick: (ArchiveItem) -> Unit
 )  {
     val today = LocalDate.now()
@@ -272,14 +277,12 @@ fun CalendarScreen(
                 showAddScheduleDialog = false
             },
             onAdd = { title, reminderDaysBefore ->
-                val newSchedule = PersonalSchedule(
-                    id = System.currentTimeMillis().toInt(),
-                    title = title,
-                    date = selectedDate,
-                    reminderDaysBefore = reminderDaysBefore
+                onAddPersonalSchedule(
+                    title,
+                    selectedDate,
+                    reminderDaysBefore
                 )
 
-                onAddPersonalSchedule(newSchedule)
                 showAddScheduleDialog = false
             }
         )
@@ -498,24 +501,86 @@ fun PersonalScheduleListItem(
     schedule: PersonalSchedule
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFF3F3F3)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 0.dp
+        )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
         ) {
             Text(
                 text = schedule.title,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color = Color.Black
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "개인 일정 · D-${schedule.reminderDaysBefore} 알림",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            Spacer(
+                modifier = Modifier.height(10.dp)
             )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .background(
+                            color = Color(0xFFF3F3F3),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFFBDBDBD),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .padding(
+                            horizontal = 10.dp,
+                            vertical = 5.dp
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "개인 일정",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .background(
+                            color = Color(0xFFF3F3F3),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFFBDBDBD),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .padding(
+                            horizontal = 10.dp,
+                            vertical = 5.dp
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "D-${schedule.reminderDaysBefore} 알림",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black
+                    )
+                }
+            }
         }
     }
 }

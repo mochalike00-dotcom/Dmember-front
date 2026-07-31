@@ -1,6 +1,6 @@
 package com.example.scrapy.model
 data class PersonalSchedule(
-    val id: Int,
+    val id: Long,
     val title: String,
     val date: String,
     val reminderDaysBefore: Int

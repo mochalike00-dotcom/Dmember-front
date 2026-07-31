@@ -28,16 +28,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.random.Random
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun InstagramLinkScreen(
     modifier: Modifier = Modifier,
+    issuedCode: String?,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onIssueCodeClick: () -> Unit,
     onCompleteClick: () -> Unit
-) {
-    var issuedCode by remember {
-        mutableStateOf<String?>(null)
-    }
-
+){
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -78,20 +79,39 @@ fun InstagramLinkScreen(
                     color = Color(0xFFE9E9E9),
                     shape = RoundedCornerShape(10.dp)
                 )
-                .clickable {
-                    issuedCode = generateLinkCode()
+                .clickable(
+                    enabled = !isLoading
+                ) {
+                    onIssueCodeClick()
                 },
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = if (issuedCode == null) {
-                    "연동 코드 발급"
-                } else {
-                    "연동 코드 다시 발급"
+                text = when {
+                    isLoading -> "발급 중..."
+                    issuedCode == null -> "연동 코드 발급"
+                    else -> "연동 코드 다시 발급"
                 },
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black
+                color = if (isLoading) {
+                    Color.Black.copy(alpha = 0.4f)
+                } else {
+                    Color.Black
+                }
+            )
+        }
+        if (errorMessage != null) {
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
+
+            Text(
+                text = errorMessage,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }
 
@@ -164,12 +184,3 @@ fun InstagramLinkScreen(
     }
 }
 
-private fun generateLinkCode(): String {
-    return Random.nextInt(
-        from = 0,
-        until = 1_000_000
-    ).toString().padStart(
-        length = 6,
-        padChar = '0'
-    )
-}

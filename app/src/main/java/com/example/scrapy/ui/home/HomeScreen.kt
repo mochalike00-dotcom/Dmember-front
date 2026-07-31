@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,20 +37,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.scrapy.R
 import com.example.scrapy.components.ScrapListItem
 import com.example.scrapy.components.TagSearchSection
 import com.example.scrapy.model.ArchiveItem
 import com.example.scrapy.util.calculateDDay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import androidx.compose.ui.res.painterResource
-import com.example.scrapy.R
-import androidx.compose.material3.Icon
 
 @Composable
 fun HomeScreen(
@@ -69,7 +69,7 @@ fun HomeScreen(
                 bottom = 24.dp
             )
     ) {
-        item{
+        item {
             Spacer(modifier = Modifier.height(34.dp))
             TagSearchSection(
                 items = archiveItems,
@@ -181,6 +181,7 @@ fun UrgentScheduleSection(
                     )
                 }
             }
+
 
             IconButton(
                 onClick = {
@@ -433,4 +434,6 @@ fun RecentArchiveBox(
         }
     }
 }
+
+
 

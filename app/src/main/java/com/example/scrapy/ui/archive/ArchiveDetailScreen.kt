@@ -32,8 +32,6 @@ import coil.compose.AsyncImage
 import com.example.scrapy.components.EditableDetailTags
 import com.example.scrapy.model.ArchiveItem
 import com.example.scrapy.model.NotificationSetting
-import com.example.scrapy.util.calculateAiRecommendedDaysBefore
-import com.example.scrapy.util.calculateScheduleNotificationDate
 import com.example.scrapy.R
 
 
@@ -41,7 +39,6 @@ import com.example.scrapy.R
 @Composable
 fun ArchiveDetailScreen(
     item: ArchiveItem,
-    notificationSetting: NotificationSetting,
     onBackClick: () -> Unit,
     onSave: (ArchiveItem) -> Unit,
     modifier: Modifier = Modifier
@@ -74,28 +71,6 @@ fun ArchiveDetailScreen(
         mutableStateOf("")
     }
 
-    val notificationDate =
-        if (
-            item.category == "schedule" &&
-            item.date != null
-        ) {
-            val daysBefore =
-                if (notificationSetting.scheduleMode == "MANUAL") {
-                    notificationSetting.scheduleDaysBefore
-                } else {
-                    calculateAiRecommendedDaysBefore(
-                        createdAt = item.createdAt,
-                        deadline = item.date
-                    )
-                }
-
-            calculateScheduleNotificationDate(
-                deadline = item.date,
-                daysBefore = daysBefore
-            )
-        } else {
-            null
-        }
 
     fun cancelEditing() {
         editedTitle = item.title
