@@ -62,8 +62,8 @@ fun ArchiveScreen(
                 .fillMaxSize()
                 .background(Color.White)
                 .padding(
-                    horizontal = 27.dp,
-                    vertical = 32.dp
+                    horizontal = 24.dp,
+                    vertical = 29.dp
                 )
         ) {
             Spacer(

@@ -7,7 +7,7 @@ import com.example.scrapy.data.remote.dto.ReminderType
 class NotificationRepository(
     private val notificationApi: NotificationApi
 ) {
-    private val useMockData = true
+    private val useMockData = false
 
     suspend fun getNotifications(): List<NotificationResponseDto> {
         return if (useMockData) {

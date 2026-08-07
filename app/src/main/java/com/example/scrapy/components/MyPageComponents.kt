@@ -312,7 +312,8 @@ fun AccountUnlinkDialog(
                         Text(
                             text = "예",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Red
                         )
                     }
 
@@ -335,7 +336,7 @@ fun AccountUnlinkDialog(
                             text = "아니요",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.Red
+                            color = Color.Black
                         )
                     }
                 }

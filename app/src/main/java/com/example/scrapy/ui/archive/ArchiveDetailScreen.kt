@@ -107,30 +107,17 @@ fun ArchiveDetailScreen(
             .fillMaxSize()
             .background(Color.White)
             .padding(
-                start = 27.dp,
-                end = 27.dp,
-                top = 32.dp,
+                start = 24.dp,
+                end = 24.dp,
+                top = 29.dp,
                 bottom = 24.dp
             ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item {
-            Spacer(
-                modifier = Modifier.height(34.dp)
-            )
-
-            Text(
-                text = "Archive",
-                fontSize = 31.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.Black
-            )
-        }
-
         // 제목 영역
         item {
             Spacer(
-                modifier = Modifier.height(32.dp)
+                modifier = Modifier.height(34.dp)
             )
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -152,17 +139,6 @@ fun ArchiveDetailScreen(
                                 .clickable {
                                     onBackClick()
                                 }
-                        )
-
-                        Spacer(
-                            modifier = Modifier.width(8.dp)
-                        )
-
-                        Text(
-                            text = item.category,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
                         )
                     }
 
@@ -329,7 +305,7 @@ fun ArchiveDetailScreen(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 100.dp),
+                            .heightIn(min = 200.dp),
                         decorationBox = { innerTextField ->
                             Box(
                                 modifier = Modifier.fillMaxWidth()
@@ -349,13 +325,20 @@ fun ArchiveDetailScreen(
                         }
                     )
                 } else {
-                    Text(
-                        text = item.description,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.Black,
-                        lineHeight = 21.sp
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 200.dp)
+                    ) {
+                        Text(
+                            text = item.description,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Black,
+                            lineHeight = 21.sp,
+                            modifier = Modifier.align(Alignment.TopStart)
+                        )
+                    }
                 }
 
                 Spacer(
@@ -376,9 +359,9 @@ fun ArchiveDetailScreen(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .width(250.dp)
-                                    .height(180.dp)
+                                    .height(200.dp)
                                     .clip(
-                                        RoundedCornerShape(6.dp)
+                                        RoundedCornerShape(10.dp)
                                     )
                             )
                         }

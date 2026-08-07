@@ -10,14 +10,16 @@ import com.example.scrapy.data.remote.dto.ItemUpdateRequestDto
 class ItemRepository(
     private val itemApi: ItemApi
 ) {
-    private val useMockData = true
+    private val useMockData = false
 
     suspend fun getItems(): List<ItemResponseDto> {
-        if (useMockData) {
-            return getMockItems()
+        val response = itemApi.getItems()
+
+        if (!response.success) {
+            error(response.message)
         }
 
-        return itemApi.getItems().data ?: emptyList()
+        return response.data?.content ?: emptyList()
     }
 
     private fun getMockItems(): List<ItemResponseDto> {

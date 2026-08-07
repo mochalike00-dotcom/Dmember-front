@@ -693,6 +693,10 @@ fun MainScreen(
                 onTabSelected = { tab ->
                     selectedTab = tab
                     selectedDetailItem = null
+
+                    if (tab == "home" || tab == "archive") {
+                        itemViewModel.loadItems()
+                    }
                 }
             )
         }

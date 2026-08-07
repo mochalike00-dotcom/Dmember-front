@@ -60,17 +60,27 @@ fun HomeScreen(
     onDeleteItem: (ArchiveItem) -> Unit
 ) {
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(
                 start = 24.dp,
                 end = 24.dp,
-                top = 24.dp,
-                bottom = 24.dp
-            )
+                top = 12.dp
+            ),
+        contentPadding = PaddingValues(
+            bottom = 24.dp
+        )
     ) {
         item {
+            Text(
+                text = "DMember",
+                fontSize = 31.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+        item {
             Spacer(modifier = Modifier.height(34.dp))
+
             TagSearchSection(
                 items = archiveItems,
                 onItemClick = onItemClick
@@ -82,9 +92,7 @@ fun HomeScreen(
         item {
             UrgentScheduleSection(
                 archiveItems = archiveItems,
-                onItemClick = { item ->
-                    onItemClick(item)
-                }
+                onItemClick = onItemClick
             )
         }
 
@@ -93,15 +101,9 @@ fun HomeScreen(
 
             RecentArchiveBox(
                 archiveItems = archiveItems,
-                onItemClick = { item ->
-                    onItemClick(item)
-                },
-                onEditItem = { item ->
-                    onEditItem(item)
-                },
-                onDeleteItem = { item ->
-                    onDeleteItem(item)
-                }
+                onItemClick = onItemClick,
+                onEditItem = onEditItem,
+                onDeleteItem = onDeleteItem
             )
         }
     }

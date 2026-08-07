@@ -138,13 +138,13 @@ fun CalendarScreen(
     }
 
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .background(Color.White),
+            .padding(
+                start = 24.dp,
+                end = 24.dp
+            ),
         contentPadding = PaddingValues(
-            start = 27.dp,
-            end = 27.dp,
-            top = 32.dp,
             bottom = 24.dp
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -152,7 +152,7 @@ fun CalendarScreen(
         // 상단 제목
         item {
             Spacer(
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier.height(12.dp)
             )
 
             Text(

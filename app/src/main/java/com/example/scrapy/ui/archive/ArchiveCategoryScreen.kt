@@ -52,18 +52,20 @@ fun ArchiveCategoryScreen(
         }
 
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
             .padding(
-                horizontal = 27.dp,
-                vertical = 32.dp
+                start = 24.dp,
+                end = 24.dp
             ),
+        contentPadding = PaddingValues(
+            bottom = 24.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Spacer(
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier.height(12.dp)
             )
 
             Text(

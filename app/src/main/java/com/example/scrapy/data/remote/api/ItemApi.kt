@@ -5,6 +5,7 @@ import com.example.scrapy.data.remote.dto.HomeResponseDto
 import com.example.scrapy.data.remote.dto.ItemCreateRequestDto
 import com.example.scrapy.data.remote.dto.ItemResponseDto
 import com.example.scrapy.data.remote.dto.ItemUpdateRequestDto
+import com.example.scrapy.data.remote.dto.PageResponseDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -21,8 +22,8 @@ interface ItemApi {
     ): ApiResponseDto<ItemResponseDto>
 
     @GET("api/items")
-    suspend fun getItems(): ApiResponseDto<List<ItemResponseDto>>
-
+    suspend fun getItems():
+            ApiResponseDto<PageResponseDto<ItemResponseDto>>
     @PATCH("api/items/{id}")
     suspend fun updateItem(
         @Path("id") itemId: Long,

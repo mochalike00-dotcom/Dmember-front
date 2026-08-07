@@ -1,5 +1,6 @@
 package com.example.scrapy.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.scrapy.data.remote.dto.ItemResponseDto
@@ -35,6 +36,11 @@ class ItemViewModel(
             runCatching {
                 repository.getItems()
             }.onSuccess { items ->
+                Log.d(
+                    "ITEM_LOAD",
+                    "아이템 조회 성공 count=${items.size}, items=$items"
+                )
+
                 _uiState.update {
                     it.copy(
                         items = items,
@@ -42,6 +48,11 @@ class ItemViewModel(
                     )
                 }
             }.onFailure { exception ->
+                Log.e(
+                    "ITEM_LOAD",
+                    "아이템 조회 실패",
+                    exception
+                )
                 _uiState.update {
                     it.copy(
                         isLoading = false,

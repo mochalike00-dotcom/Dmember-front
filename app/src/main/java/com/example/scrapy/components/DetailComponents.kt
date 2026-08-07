@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,19 +27,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,128 +59,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.scrapy.model.ArchiveItem
-
-@Composable
-fun DetailTopBar(
-    createdAt: String,
-    isEditing: Boolean,
-    onBackClick: () -> Unit,
-    onEditClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TextButton(
-            onClick = onBackClick,
-            contentPadding = PaddingValues(0.dp)
-        ) {
-            Text("< Back")
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Text(
-            text = createdAt,
-            fontSize = 12.sp,
-            color = Color.Gray.copy(alpha = 0.7f)
-        )
-
-        Spacer(modifier = Modifier.width(4.dp))
-
-        if (!isEditing) {
-            IconButton(
-                onClick = onEditClick
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "상세 내용 수정",
-                    tint = Color.Gray
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun DetailTitleSection(
-    title: String,
-    category: String,
-    deadline: String?,
-    notificationDate: String?
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        if (category == "schedule") {
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                horizontalAlignment = Alignment.End
-            ) {
-                Text(
-                    text = "마감일 ${deadline ?: "-"}",
-                    fontSize = 12.sp,
-                    color = Color.Gray.copy(alpha = 0.75f)
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "알림 ${notificationDate ?: "OFF"}",
-                    fontSize = 12.sp,
-                    color = Color.Gray.copy(alpha = 0.65f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun DetailTitleEditSection(
-    title: String,
-    onTitleChange: (String) -> Unit,
-    category: String,
-    date: String,
-    onDateChange: (String) -> Unit
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        OutlinedTextField(
-            value = title,
-            onValueChange = onTitleChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text("제목")
-            },
-            singleLine = true
-        )
-
-        if (category == "schedule") {
-            OutlinedTextField(
-                value = date,
-                onValueChange = onDateChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = {
-                    Text("마감일")
-                },
-                placeholder = {
-                    Text("YYYY-MM-DD")
-                },
-                singleLine = true
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -947,7 +820,7 @@ fun DeleteArchiveItemDialog(
                             text = "예",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.Black
+                            color = Color.Red
                         )
                     }
 
@@ -971,7 +844,7 @@ fun DeleteArchiveItemDialog(
                             text = "아니요",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.Red
+                            color = Color.Black
                         )
                     }
                 }
